@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/finance_provider.dart';
+import '../widgets/app_header.dart';
 import '../widgets/balance_card.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/section_header.dart';
@@ -19,22 +20,13 @@ class HomeTab extends StatelessWidget {
     final recent = fin.transactions.take(5).toList();
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
       children: [
-        // ---------- Top bar ----------
-        Row(
-          children: [
-            const Expanded(
-              child: Text('PeraPal',
-                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900)),
-            ),
-            IconButton(
-              icon: const Icon(Icons.settings_rounded),
-              onPressed: () => Navigator.pushNamed(context, '/settings'),
-            ),
-          ],
+        // ---------- Header: logo, name, greeting, settings ----------
+        AppHeader(
+          onSettings: () => Navigator.pushNamed(context, '/settings'),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 20),
 
         BalanceCard(
           total: fin.totalBalance,
