@@ -22,8 +22,9 @@ class HomeTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
       children: [
-        // ---------- Header: logo, name, greeting, settings ----------
+        // ---------- Header: logo, greeting with the user's name, settings ----------
         AppHeader(
+          name: fin.userName,
           onSettings: () => Navigator.pushNamed(context, '/settings'),
         ),
         const SizedBox(height: 20),
@@ -46,7 +47,7 @@ class HomeTab extends StatelessWidget {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: fin.wallets.length,
-            separatorBuilder: (_, index) => const SizedBox(width: 12),
+            separatorBuilder: (_, __) => const SizedBox(width: 12),
             itemBuilder: (context, i) {
               final w = fin.wallets[i];
               return WalletCard(wallet: w, balance: fin.balanceOf(w.id));

@@ -15,6 +15,7 @@ class FinanceProvider extends ChangeNotifier {
   final List<Txn> _txns = [];
   final Map<String, double> _budgets = {}; // categoryId -> monthly limit
   bool isDarkMode = false;
+  String userName = ''; // set on the welcome screen
 
   // ---------- Read-only views of the data ----------
   List<Wallet> get wallets => List.unmodifiable(_wallets);
@@ -156,6 +157,15 @@ class FinanceProvider extends ChangeNotifier {
     _commit();
   }
 
+  // ---------- Profile ----------
+  // True once the user has entered their name on the welcome screen.
+  bool get hasProfile => userName.trim().isNotEmpty;
+
+  void setUserName(String name) {
+    userName = name.trim();
+    _commit();
+  }
+
   // ---------- Settings ----------
   void toggleTheme(bool value) {
     isDarkMode = value;
@@ -167,6 +177,7 @@ class FinanceProvider extends ChangeNotifier {
     _wallets.clear();
     _txns.clear();
     _budgets.clear();
+    userName = '';
     _seedDefaults();
     _commit();
   }
@@ -248,6 +259,7 @@ class FinanceProvider extends ChangeNotifier {
         _budgets[key] = (value as num).toDouble();
       });
       isDarkMode = (data['dark'] as bool?) ?? false;
+      userName = (data['userName'] as String?) ?? '';
     } catch (_) {
       // If the saved data is damaged, start fresh instead of crashing.
       _wallets.clear();
@@ -265,6 +277,7 @@ class FinanceProvider extends ChangeNotifier {
         'txns': _txns.map((t) => t.toJson()).toList(),
         'budgets': _budgets,
         'dark': isDarkMode,
+        'userName': userName,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (_) {

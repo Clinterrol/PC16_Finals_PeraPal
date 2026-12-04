@@ -44,6 +44,19 @@ class SettingsScreen extends StatelessWidget {
         children: [
           AppCard(
             padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: ListTile(
+              leading: const Icon(Icons.person_rounded),
+              title: const Text('Your name'),
+              subtitle: Text(fin.userName),
+              trailing: const Icon(Icons.edit_rounded),
+              onTap: () => showDialog(
+                context: context,
+                builder: (_) => _EditNameDialog(current: fin.userName),
+              ),
+            ),
+          ),
+          AppCard(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             child: SwitchListTile(
               secondary: Icon(fin.isDarkMode
                   ? Icons.dark_mode_rounded
@@ -109,6 +122,65 @@ class SettingsScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+// Small dialog for changing the saved name.
+class _EditNameDialog extends StatefulWidget {
+  final String current;
+  const _EditNameDialog({required this.current});
+
+  @override
+  State<_EditNameDialog> createState() => _EditNameDialogState();
+}
+
+class _EditNameDialogState extends State<_EditNameDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _ctrl =
+      TextEditingController(text: widget.current);
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    if (!_formKey.currentState!.validate()) return;
+    context.read<FinanceProvider>().setUserName(_ctrl.text);
+    Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Change your name'),
+      content: Form(
+        key: _formKey,
+        child: TextFormField(
+          controller: _ctrl,
+          textCapitalization: TextCapitalization.words,
+          maxLength: 20,
+          decoration: const InputDecoration(labelText: 'Your name'),
+          validator: (v) {
+            final text = (v ?? '').trim();
+            if (text.isEmpty) return 'Please enter your name';
+            if (text.length < 2) return 'Use at least 2 characters';
+            if (!RegExp(r"^[\p{L} .'-]+$", unicode: true).hasMatch(text)) {
+              return 'Letters only, please';
+            }
+            return null;
+          },
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(onPressed: _save, child: const Text('Save')),
+      ],
     );
   }
 }

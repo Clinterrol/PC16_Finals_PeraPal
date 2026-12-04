@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'providers/finance_provider.dart';
 import 'theme/app_theme.dart';
 import 'screens/main_shell.dart';
+import 'screens/onboarding_screen.dart';
 import 'screens/add_transaction_screen.dart';
 import 'screens/wallets_screen.dart';
 import 'screens/settings_screen.dart';
@@ -36,7 +37,11 @@ class PeraPalApp extends StatelessWidget {
       themeMode: dark ? ThemeMode.dark : ThemeMode.light,
       initialRoute: '/',
       routes: {
-        '/': (_) => const MainShell(),
+        // New users see the welcome screen; returning users go straight to the app.
+        '/': (context) => Consumer<FinanceProvider>(
+              builder: (context, fin, child) =>
+                  fin.hasProfile ? const MainShell() : const OnboardingScreen(),
+            ),
         '/add': (_) => const AddTransactionScreen(), // optional Txn argument = edit mode
         '/wallets': (_) => const WalletsScreen(),
         '/settings': (_) => const SettingsScreen(),

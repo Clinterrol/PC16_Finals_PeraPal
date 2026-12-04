@@ -74,11 +74,13 @@ class AppLogo extends StatelessWidget {
   }
 }
 
-// The top bar of the Home tab: logo, app name, greeting, settings button.
+// The top bar of the Home tab: logo, app name, personal greeting, settings button.
+// The top bar of the Home tab: logo, personal greeting, settings button.
 class AppHeader extends StatelessWidget {
+  final String name;
   final VoidCallback onSettings;
 
-  const AppHeader({super.key, required this.onSettings});
+  const AppHeader({super.key, required this.name, required this.onSettings});
 
   // Changes the message depending on the time of day.
   String _greeting() {
@@ -91,11 +93,6 @@ class AppHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    const titleStyle = TextStyle(
-      fontSize: 28,
-      fontWeight: FontWeight.w900,
-      letterSpacing: -0.5,
-    );
 
     return Row(
       children: [
@@ -105,33 +102,28 @@ class AppHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Two-tone name: "Pera" in the normal text colour, "Pal" in teal.
-              Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: 'Pera',
-                      style: titleStyle.copyWith(color: scheme.onSurface),
-                    ),
-                    const TextSpan(
-                      text: 'Pal',
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.5,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  ],
+              // Small greeting line on top.
+              Text(
+                '${_greeting()},',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: scheme.onSurface.withValues(alpha: 0.6),
                 ),
               ),
-              Text(
-                '${_greeting()}! Let\'s track your pera.',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: scheme.onSurface.withValues(alpha: 0.6),
+              // The name gets its own line. FittedBox shrinks it slightly
+              // if it is long, so it is never cut off.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  '$name!',
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w900,
+                    color: scheme.onSurface,
+                  ),
                 ),
               ),
             ],
